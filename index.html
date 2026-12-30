@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cab Booking Form</title>
+  <meta name="description" content="Book your cab online quickly and securely. Instant booking confirmation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">🚕</span>
+        <div>
+          <h1 class="brand-name" id="businessName">QuickRide Cabs</h1>
+          <p class="brand-tagline">Fast, safe &amp; reliable cab bookings</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="driver.html" class="btn-link">Driver Portal</a>
+        <a href="#" id="headerCallLink" class="btn-pill hidden">Call Support</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <section class="hero-card">
+      <h2>Book Your Ride</h2>
+      <p>Fill in your trip details below. Once submitted, your booking is saved immediately and our team will assign a driver shortly.</p>
+      <div class="hero-features">
+        <span>✓ Instant Booking ID</span>
+        <span>✓ Transparent Pricing</span>
+        <span>✓ 24/7 Dispatch Support</span>
+      </div>
+    </section>
+
+    <div id="configWarning" class="alert alert-warning hidden" role="alert">
+      <strong>Setup required:</strong> Google Apps Script URL is not configured yet in <code>js/config.js</code>.
+      Submitting now will run in <strong>Demo Mode</strong> so you can preview the confirmation flow.
+    </div>
+
+    <div id="formErrorBanner" class="alert alert-error hidden" role="alert"></div>
+
+    <!-- Booking Form Card -->
+    <section id="bookingCard" class="card">
+      <form id="bookingForm" novalidate>
+        <!-- Section 1: Customer Details -->
+        <fieldset class="form-section">
+          <legend>
+            <span class="step-num">1</span>
+            Customer Details
+          </legend>
+          <div class="grid-2">
+            <div class="field">
+              <label for="customerName">Full Name <span class="req">*</span></label>
+              <input
+                type="text"
+                id="customerName"
+                name="customerName"
+                placeholder="e.g., Rahul Sharma"
+                autocomplete="name"
+                required
+                minlength="2"
+                maxlength="100"
+              />
+              <span class="field-error" data-error-for="customerName"></span>
+            </div>
+
+            <div class="field">
+              <label for="phone">Mobile Number (Call / WhatsApp) <span class="req">*</span></label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                placeholder="e.g., +91 98765 43210"
+                autocomplete="tel"
+                required
+                maxlength="20"
+              />
+              <span class="field-error" data-error-for="phone"></span>
+            </div>
+
+            <div class="field">
+              <label for="altPhone">Alternate Contact Number <span class="opt">(Optional)</span></label>
+              <input
+                type="tel"
+                id="altPhone"
+                name="altPhone"
+                placeholder="Optional backup number"
+                maxlength="20"
+              />
+            </div>
+
+            <div class="field">
+              <label for="email">Email Address <span class="opt">(Optional, for confirmation)</span></label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="e.g., rahul@example.com"
+                autocomplete="email"
+                maxlength="120"
+              />
+              <span class="field-error" data-error-for="email"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Section 2: Trip Details -->
+        <fieldset class="form-section">
+          <legend>
+            <span class="step-num">2</span>
+            Trip Details
+          </legend>
+
+          <div class="field">
+            <label>Trip Type <span class="req">*</span></label>
+            <div class="segmented-grid" role="radiogroup" aria-label="Trip Type">
+              <label class="choice-card">
+                <input type="radio" name="tripType" value="One-Way" checked />
+                <span>One-Way</span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="tripType" value="Round Trip" />
+                <span>Round Trip</span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="tripType" value="Airport Transfer" />
+                <span>Airport Transfer</span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="tripType" value="Local Rental" />
+                <span>Local Rental</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="pickupLocation">Pickup Location / Address <span class="req">*</span></label>
+              <textarea
+                id="pickupLocation"
+                name="pickupLocation"
+                rows="2"
+                placeholder="House/Building no., street, landmark, city"
+                required
+                minlength="4"
+                maxlength="300"
+              ></textarea>
+              <span class="field-error" data-error-for="pickupLocation"></span>
+            </div>
+
+            <div class="field">
+              <label for="dropLocation">Drop Location / Destination <span class="req">*</span></label>
+              <textarea
+                id="dropLocation"
+                name="dropLocation"
+                rows="2"
+                placeholder="Destination address, airport terminal, or city"
+                required
+                minlength="3"
+                maxlength="300"
+              ></textarea>
+              <span class="field-error" data-error-for="dropLocation"></span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="pickupDate">Pickup Date <span class="req">*</span></label>
+              <input type="date" id="pickupDate" name="pickupDate" required />
+              <span class="field-error" data-error-for="pickupDate"></span>
+            </div>
+
+            <div class="field">
+              <label for="pickupTime">Pickup Time <span class="req">*</span></label>
+              <input type="time" id="pickupTime" name="pickupTime" required />
+              <span class="field-error" data-error-for="pickupTime"></span>
+            </div>
+          </div>
+
+          <!-- Shown only when Round Trip is selected -->
+          <div id="returnDateGroup" class="grid-2 conditional-group hidden">
+            <div class="field">
+              <label for="returnDate">Return Date <span class="req">*</span></label>
+              <input type="date" id="returnDate" name="returnDate" />
+              <span class="field-error" data-error-for="returnDate"></span>
+            </div>
+
+            <div class="field">
+              <label for="returnTime">Return Time <span class="opt">(Optional)</span></label>
+              <input type="time" id="returnTime" name="returnTime" />
+            </div>
+          </div>
+
+          <!-- Shown only when Airport Transfer is selected -->
+          <div id="flightGroup" class="field conditional-group hidden">
+            <label for="flightNumber">Flight Number &amp; Terminal <span class="opt">(Recommended)</span></label>
+            <input
+              type="text"
+              id="flightNumber"
+              name="flightNumber"
+              placeholder="e.g., AI-624, Terminal 2"
+              maxlength="60"
+            />
+          </div>
+
+          <!-- Shown only when Local Rental is selected -->
+          <div id="rentalPackageGroup" class="field conditional-group hidden">
+            <label for="rentalPackage">Rental Package</label>
+            <select id="rentalPackage" name="rentalPackage">
+              <option value="4 Hrs / 40 Km">4 Hours / 40 Km</option>
+              <option value="8 Hrs / 80 Km" selected>8 Hours / 80 Km</option>
+              <option value="12 Hrs / 120 Km">12 Hours / 120 Km</option>
+              <option value="Custom Duration">Custom Duration (mention in notes)</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <!-- Section 3: Cab & Passenger Preferences -->
+        <fieldset class="form-section">
+          <legend>
+            <span class="step-num">3</span>
+            Cab &amp; Passengers
+          </legend>
+
+          <div class="field">
+            <label>Select Vehicle Type <span class="req">*</span></label>
+            <div class="vehicle-grid" role="radiogroup" aria-label="Vehicle Type">
+              <label class="vehicle-card">
+                <input type="radio" name="cabType" value="Hatchback (4 seats)" />
+                <div class="vehicle-info">
+                  <strong>Hatchback</strong>
+                  <span>Up to 4 seats • Compact</span>
+                </div>
+              </label>
+              <label class="vehicle-card">
+                <input type="radio" name="cabType" value="Sedan (4 seats)" checked />
+                <div class="vehicle-info">
+                  <strong>Sedan</strong>
+                  <span>Up to 4 seats • Comfort</span>
+                </div>
+              </label>
+              <label class="vehicle-card">
+                <input type="radio" name="cabType" value="SUV (6-7 seats)" />
+                <div class="vehicle-info">
+                  <strong>SUV</strong>
+                  <span>6–7 seats • Spacious</span>
+                </div>
+              </label>
+              <label class="vehicle-card">
+                <input type="radio" name="cabType" value="Tempo Traveller (12+ seats)" />
+                <div class="vehicle-info">
+                  <strong>Tempo Traveller</strong>
+                  <span>12+ seats • Group</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="passengers">Passengers <span class="req">*</span></label>
+              <select id="passengers" name="passengers" required>
+                <option value="1">1 Passenger</option>
+                <option value="2" selected>2 Passengers</option>
+                <option value="3">3 Passengers</option>
+                <option value="4">4 Passengers</option>
+                <option value="5">5 Passengers</option>
+                <option value="6">6 Passengers</option>
+                <option value="7">7 Passengers</option>
+                <option value="8+">8+ Passengers</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="luggage">Luggage</label>
+              <select id="luggage" name="luggage">
+                <option value="No Luggage">No Luggage</option>
+                <option value="Light (1-2 small bags)" selected>Light (1–2 small bags)</option>
+                <option value="Medium (2-3 suitcases)">Medium (2–3 suitcases)</option>
+                <option value="Heavy (4+ bags)">Heavy (4+ bags)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="paymentMode">Preferred Payment</label>
+              <select id="paymentMode" name="paymentMode">
+                <option value="UPI / Online">UPI / Online</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+                <option value="Corporate Billing">Corporate Billing</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="notes">Special Instructions <span class="opt">(Optional)</span></label>
+            <textarea
+              id="notes"
+              name="notes"
+              rows="2"
+              placeholder="AC preference, extra pickup stop, child seat, Google Maps link, etc."
+              maxlength="400"
+            ></textarea>
+          </div>
+        </fieldset>
+
+        <div class="form-footer">
+          <p class="privacy-note">
+            Your details are saved securely to our booking sheet strictly to arrange your ride.
+          </p>
+          <button type="submit" id="submitBtn" class="btn-primary">
+            <span class="btn-label">Confirm &amp; Submit Booking</span>
+            <span class="spinner hidden" aria-hidden="true"></span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Confirmation View (shown after submit) -->
+    <section id="confirmationCard" class="card confirmation-card hidden" aria-live="polite">
+      <div class="success-icon" aria-hidden="true">✓</div>
+      <h2 id="confirmHeading">Booking Received!</h2>
+      <p class="confirm-subtitle" id="confirmSubtitle">
+        Thank you! Your cab request has been saved. Our team will contact you shortly with driver details.
+      </p>
+
+      <div class="booking-id-box">
+        <span>Booking ID</span>
+        <strong id="confirmBookingId">CAB-00000000-0000</strong>
+      </div>
+
+      <dl class="summary-list" id="confirmSummary"></dl>
+
+      <div class="confirm-actions">
+        <button type="button" id="copySummaryBtn" class="btn-secondary">Copy Details</button>
+        <a id="whatsappShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp hidden">
+          Send on WhatsApp
+        </a>
+        <button type="button" id="newBookingBtn" class="btn-primary">Book Another Cab</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="footerYear"></span> <span id="footerBrand">QuickRide Cabs</span>. Powered by Google Sheets &amp; GitHub Pages.</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/booking.js"></script>
+</body>
+</html>

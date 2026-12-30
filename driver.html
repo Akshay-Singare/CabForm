@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Driver Portal — Cab Bookings</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">🚕</span>
+        <div>
+          <h1 class="brand-name" id="driverBrandName">QuickRide Cabs</h1>
+          <p class="brand-tagline">Driver Booking Portal</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn-link">Customer Form</a>
+        <button type="button" id="logoutBtn" class="btn-pill hidden">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <div id="driverConfigWarning" class="alert alert-warning hidden" role="alert">
+      <strong>Setup required:</strong> Configure <code>GOOGLE_SCRIPT_URL</code> in <code>js/config.js</code> to load live bookings from Google Drive.
+    </div>
+
+    <!-- PIN Login Gate -->
+    <section id="loginCard" class="card login-card">
+      <h2>Driver Sign In</h2>
+      <p>Enter your driver access PIN to view assigned bookings and trip details.</p>
+      <form id="loginForm" class="login-form" novalidate>
+        <div class="field">
+          <label for="driverPin">Access PIN</label>
+          <input
+            type="password"
+            id="driverPin"
+            placeholder="Enter PIN"
+            inputmode="text"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <div id="loginError" class="alert alert-error hidden" role="alert"></div>
+        <button type="submit" id="loginBtn" class="btn-primary">
+          <span class="btn-label">View Bookings</span>
+          <span class="spinner hidden" aria-hidden="true"></span>
+        </button>
+      </form>
+      <p class="privacy-note">
+        PIN verification runs securely on Google Apps Script — never stored in this webpage.
+      </p>
+    </section>
+
+    <!-- Bookings Dashboard -->
+    <section id="dashboardSection" class="hidden">
+      <div class="dashboard-toolbar card">
+        <div class="toolbar-row">
+          <div>
+            <h2>Bookings</h2>
+            <p class="muted" id="bookingCountText">0 rides</p>
+          </div>
+          <button type="button" id="refreshBtn" class="btn-secondary">Refresh</button>
+        </div>
+
+        <div class="filter-row">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search name, phone, booking ID, or location..."
+            aria-label="Search bookings"
+          />
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="ALL">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Assigned">Assigned</option>
+            <option value="On the way">On the way</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="driverErrorBanner" class="alert alert-error hidden" role="alert"></div>
+      <div id="bookingsEmpty" class="card empty-state hidden">
+        <p>No bookings match your current filter.</p>
+      </div>
+      <div id="bookingsList" class="bookings-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="driverFooterYear"></span> Driver Portal</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/driver.js"></script>
+</body>
+</html>
